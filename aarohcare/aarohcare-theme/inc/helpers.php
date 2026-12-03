@@ -152,28 +152,49 @@ function aaroh_query_ordered($post_type)
 function aaroh_gallery_image($post_id)
 {
     if (has_post_thumbnail($post_id)) {
-        echo get_the_post_thumbnail($post_id, 'large', [
+        $image_url = get_the_post_thumbnail_url($post_id, 'full');
+        $image_html = get_the_post_thumbnail($post_id, 'large', [
             'class'   => 'img-fluid',
             'loading' => 'lazy',
             'width'   => 640,
             'height'  => 480,
         ]);
-        return;
-    }
+    } else {
+        $file = get_post_meta($post_id, '_aaroh_image', true);
+        if (!$file) {
+            $file = 'img/service-panchakarma.svg';
+        }
 
-    $file = get_post_meta($post_id, '_aaroh_image', true);
-    if (!$file) {
-        $file = 'img/service-panchakarma.svg';
-    }
+        $legacy_images = [
+            'img/service-panchakarma.svg' => 'img/consultation-hormonal-thyroid.jpg',
+            'img/service-abhyanga.svg' => 'img/consultation-womens-health-pcos-pcod.jpg',
+            'img/service-digestive-care.svg' => 'img/consultation-digestive-lifestyle.jpg',
+            'img/service-stress-relief.svg' => 'img/consultation-allergy-respiratory.jpg',
+            'img/service-joint-care.svg' => 'img/consultation-skin-hair.jpg',
+            'img/service-womens-wellness.svg' => 'img/consultation-general-wellness.jpg',
+        ];
+        $is_legacy_image = isset($legacy_images[$file]);
+        if ($is_legacy_image) {
+            $file = $legacy_images[$file];
+        }
 
-    $alt = get_post_meta($post_id, '_aaroh_image_alt', true);
-    if (!$alt) {
-        $alt = get_the_title($post_id);
+        $alt = $is_legacy_image ? get_the_title($post_id) : get_post_meta($post_id, '_aaroh_image_alt', true);
+        if (!$alt) {
+            $alt = get_the_title($post_id);
+        }
+
+        $image_url = aaroh_asset($file);
+        $image_html = sprintf(
+            '<img src="%s" class="img-fluid" alt="%s" loading="lazy" width="640" height="480">',
+            esc_url($image_url),
+            esc_attr($alt)
+        );
     }
 
     printf(
-        '<img src="%s" class="img-fluid" alt="%s" loading="lazy" width="640" height="480">',
-        esc_url(aaroh_asset($file)),
-        esc_attr($alt)
+        '<a href="%1$s" class="gallery-lightbox-trigger" data-gallery-lightbox aria-label="%2$s">%3$s</a>',
+        esc_url($image_url),
+        esc_attr(sprintf('View larger image: %s', get_the_title($post_id))),
+        $image_html
     );
 }
