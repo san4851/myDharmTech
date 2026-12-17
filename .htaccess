@@ -1,6 +1,11 @@
 # SEO URL normalization and legacy URL redirects for tech.mydharm.com
 RewriteEngine On
 
+# Environment files can contain credentials.
+<FilesMatch "^\.env(?:\..*)?$">
+    Require all denied
+</FilesMatch>
+
 # Redirect legacy duplicate-content pages to their consolidated canonical destinations
 RewriteRule ^aarohcare/index-[23]\.html$ aarohcare/ [R=301,L,NC]
 RewriteRule ^products-clients/?$ why-choose/ [R=301,L,NC]
